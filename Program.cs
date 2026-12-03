@@ -123,6 +123,19 @@ builder.Services.AddControllers();
 
 builder.Services.AddOpenApi();
 
+// CORS: chỉ cho phép các origin trong Cors:AllowedOrigins (ví dụ domain frontend trên Vercel).
+// Trên Railway đặt biến Cors__AllowedOrigins__0 = https://<app>.vercel.app
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:5173"];
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
+
 
 builder.Services.AddSwaggerGen();
 // ==========================================
@@ -147,6 +160,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors();
 
 // Authentication must run before Authorization
 app.UseAuthentication();
