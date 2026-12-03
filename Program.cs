@@ -149,6 +149,34 @@ if (app.Environment.IsProduction())
     await using var scope = app.Services.CreateAsyncScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await dbContext.Database.MigrateAsync();
+    await SystemCategorySeeder.SeedAsync(dbContext);
+
+    var demoEmail = app.Configuration["DemoData:Email"];
+    var demoPassword = app.Configuration["DemoData:Password"];
+
+    if (string.IsNullOrWhiteSpace(demoEmail) != string.IsNullOrWhiteSpace(demoPassword))
+    {
+        throw new InvalidOperationException(
+            "Set both DemoData:Email and DemoData:Password to seed the demo account."
+        );
+    }
+
+    if (!string.IsNullOrWhiteSpace(demoEmail))
+    {
+        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        await DemoDataSeeder.SeedAsync(
+            dbContext,
+            passwordHasher,
+            logger,
+            demoEmail,
+            demoPassword!);
+    }
+    else
+    {
+        app.Logger.LogInformation(
+            "Demo data seeding is disabled; set DemoData:Email and DemoData:Password to enable it.");
+    }
 }
 
 // ==========================================

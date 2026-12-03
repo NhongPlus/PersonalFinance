@@ -55,7 +55,9 @@ public class CategoryService : ICategoryService
     }
     public async Task<CategoryResponseDto?> GetCategoryAsync(int idCategory, int userId)
     {
-        var category = await _appDbContext.Categories.FirstOrDefaultAsync(w => w.UserId == userId && w.Id == idCategory);
+        var category = await _appDbContext.Categories.FirstOrDefaultAsync(
+            category => category.Id == idCategory
+                && (category.UserId == userId || category.UserId == null));
 
         if (category is null)
             return null;

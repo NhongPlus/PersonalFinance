@@ -85,7 +85,9 @@ Thêm các biến môi trường sau trong Railway:
 | `Jwt__Audience` | Audience dùng để xác thực JWT |
 | `Jwt__Key` | Khóa bí mật tối thiểu 32 byte |
 
-Trong môi trường Production, API tự áp dụng EF Core migrations khi khởi động. Giữ một replica khi dùng cách này; nếu scale nhiều replica, hãy chạy migration thành một bước riêng trước khi triển khai API.
+Trong môi trường Production, API tự áp dụng EF Core migrations khi khởi động và thêm các danh mục thu/chi hệ thống còn thiếu. Giữ một replica khi dùng cách này; nếu scale nhiều replica, hãy chạy migration thành một bước riêng trước khi triển khai API.
+
+Để tạo tài khoản demo cùng dữ liệu mẫu, đặt `DemoData__Email` và `DemoData__Password` trong Railway Variables của API. Đây là tài khoản dùng chung và có thể chỉnh sửa; chỉ dùng email/password riêng cho demo, không dùng thông tin đăng nhập cá nhân. Seeder không thay đổi tài khoản đã có dữ liệu.
 
 ## API
 
