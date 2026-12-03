@@ -1,4 +1,5 @@
 using PersonalFinanceAPI.DTOs;
+using PersonalFinanceAPI.DTOs.User;
 namespace PersonalFinanceAPI.Interfaces;
 
 public interface IAuthService
@@ -6,6 +7,8 @@ public interface IAuthService
     Task<AuthResponseDto> Register(RegisterDto reg);
     Task<AuthResponseDto> Login(LoginDto log);
     Task<UserProfileDto> GetCurrentUser(int userId);
+    Task<UserProfileDto> UpdateProfile(int userId, UpdateProfileDto dto);
+    Task ChangePassword(int userId, ChangePasswordDto dto);
 }
 // Frontend gửi RegisterDto
 //         |

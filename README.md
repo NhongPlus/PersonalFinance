@@ -101,6 +101,8 @@ Các endpoint cần xác thực phải gửi header `Authorization: Bearer <toke
 | POST | `/login` | Đăng nhập, trả về token | Không |
 | GET | `/me` | Thông tin người dùng hiện tại | Có |
 
+Tài khoản đã đăng nhập có thể cập nhật tên bằng `PUT /api/users/profile` với `{ "fullName": "Tên mới" }`, và đổi mật khẩu bằng `PUT /api/users/password` với `{ "currentPassword": "...", "newPassword": "..." }`. Mật khẩu mới phải có ít nhất 8 ký tự.
+
 ### Ví — `api/Wallet`
 
 | Method | Đường dẫn | Mô tả |
@@ -173,7 +175,6 @@ Mọi dữ liệu đều được lọc theo `UserId` lấy từ token, người
 
 **Đã biết, chưa xử lý**
 - `PUT /api/Wallet/{id}` vẫn cho sửa số dư trực tiếp, có thể lệch với lịch sử giao dịch. Cần quyết định cách xử lý.
-- `UserController` đang rỗng.
 
 **Dự kiến**
 - Giao dịch định kỳ

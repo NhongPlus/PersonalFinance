@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using PersonalFinanceAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using PersonalFinanceAPI.DTOs.User;
 using static System.Security.Claims.ClaimTypes;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
@@ -146,5 +147,62 @@ public class AuthService : IAuthService
             FullName = user.FullName,
             Email = user.Email,
         };
+    }
+
+    public async Task<UserProfileDto> UpdateProfile(int userId, UpdateProfileDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.FullName))
+        {
+            throw new InvalidOperationException("Tên không được để trống.");
+        }
+        var fullName = dto.FullName.Trim();
+
+        var user = await _appDbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null)
+        {
+            throw new InvalidOperationException("Không tìm thấy tài khoản.");
+        }
+
+        user.FullName = fullName;
+        await _appDbContext.SaveChangesAsync();
+
+        return new UserProfileDto
+        {
+            Id = user.Id,
+            FullName = user.FullName,
+            Email = user.Email
+        };
+    }
+
+    public async Task ChangePassword(int userId, ChangePasswordDto dto)
+    {
+        var user = await _appDbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null)
+        {
+            throw new InvalidOperationException("Không tìm thấy tài khoản.");
+        }
+
+        var currentPasswordResult = _pass.VerifyHashedPassword(
+            user,
+            user.PasswordHash,
+            dto.CurrentPassword);
+
+        if (currentPasswordResult == PasswordVerificationResult.Failed)
+        {
+            throw new InvalidOperationException("Mật khẩu hiện tại không đúng.");
+        }
+
+        var newPasswordResult = _pass.VerifyHashedPassword(
+            user,
+            user.PasswordHash,
+            dto.NewPassword);
+
+        if (newPasswordResult != PasswordVerificationResult.Failed)
+        {
+            throw new InvalidOperationException("Mật khẩu mới phải khác mật khẩu hiện tại.");
+        }
+
+        user.PasswordHash = _pass.HashPassword(user, dto.NewPassword);
+        await _appDbContext.SaveChangesAsync();
     }
 }
