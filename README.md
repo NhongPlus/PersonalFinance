@@ -72,6 +72,21 @@ PersonalFinanceAPI/
 
 5. Mở Swagger tại `https://localhost:<port>/swagger` (chỉ bật ở môi trường Development).
 
+## Deploy lên Railway
+
+Dockerfile ở thư mục gốc repository build `PersonalFinanceAPI` bằng .NET 10 và lắng nghe HTTP trên cổng `8080`. Trên Railway, dùng repository root làm **Root Directory** và chọn **Dockerfile** làm builder.
+
+Thêm các biến môi trường sau trong Railway:
+
+| Variable | Giá trị |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | Connection string của PostgreSQL |
+| `Jwt__Issuer` | Issuer dùng để phát hành JWT |
+| `Jwt__Audience` | Audience dùng để xác thực JWT |
+| `Jwt__Key` | Khóa bí mật tối thiểu 32 byte |
+
+Tạo/cập nhật schema database bằng EF Core migrations trước khi dùng API; ứng dụng không tự chạy migrations khi khởi động.
+
 ## API
 
 Các endpoint cần xác thực phải gửi header `Authorization: Bearer <token>`. Token nhận được từ `register` hoặc `login`, có hiệu lực 3 giờ.
