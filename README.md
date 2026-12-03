@@ -85,7 +85,7 @@ Thêm các biến môi trường sau trong Railway:
 | `Jwt__Audience` | Audience dùng để xác thực JWT |
 | `Jwt__Key` | Khóa bí mật tối thiểu 32 byte |
 
-Tạo/cập nhật schema database bằng EF Core migrations trước khi dùng API; ứng dụng không tự chạy migrations khi khởi động.
+Trong môi trường Production, API tự áp dụng EF Core migrations khi khởi động. Giữ một replica khi dùng cách này; nếu scale nhiều replica, hãy chạy migration thành một bước riêng trước khi triển khai API.
 
 ## API
 
