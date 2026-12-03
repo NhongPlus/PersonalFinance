@@ -144,4 +144,28 @@ public class TransactionController : BaseController
 
         return NoContent();
     }
+
+    [HttpGet("export/csv")]
+    public async Task<IActionResult> ExportCsv(
+        [FromQuery] int month,
+        [FromQuery] int year)
+    {
+        if (month < 1 || month > 12) return BadRequest("Month must be between 1 and 12");
+        if (year < 2000) return BadRequest("Invalid year");
+
+        var transactions = await _transactionService.GetMonthlyTransactions(
+            GetCurrentUserId(), month, year);
+
+        var lines = new List<string> { "Id,Title,Amount,Type,CategoryId,WalletId,Note,CreateAt" };
+        lines.AddRange(transactions.Select(t =>
+        {
+            var note = (t.Note ?? "").Replace("\"", "\"\"");
+            var title = t.Title.Replace("\"", "\"\"");
+            return $"{t.Id},\"{title}\",{t.Amount},{t.Type},{t.CategoryId},{t.WalletId},\"{note}\",{t.CreateAt:O}";
+        }));
+
+        return File(System.Text.Encoding.UTF8.GetPreamble()
+            .Concat(System.Text.Encoding.UTF8.GetBytes(string.Join(Environment.NewLine, lines)))
+            .ToArray(), "text/csv", $"transactions-{year}-{month:00}.csv");
+    }
 }

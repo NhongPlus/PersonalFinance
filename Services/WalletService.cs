@@ -115,7 +115,6 @@ public class WalletService : IWalletService
         }
 
         existingWallet.Name = wallet.Name;
-        existingWallet.Balance = wallet.Balance;
 
         await _appDbContext.SaveChangesAsync();
 

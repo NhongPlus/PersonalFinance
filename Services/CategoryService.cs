@@ -88,16 +88,36 @@ public class CategoryService : ICategoryService
             IsSystem = category.UserId == null
         };
     }
+
     public async Task<bool> DeleteCategory(int idCategory, int userId)
     {
-        var category = await _appDbContext.Categories.FirstOrDefaultAsync(w => w.UserId == userId && w.Id == idCategory);
+        // 1. Tìm danh mục thuộc user hiện tại
+        var category = await _appDbContext.Categories
+            .FirstOrDefaultAsync(c => c.Id == idCategory && c.UserId == userId);
 
         if (category is null)
             return false;
 
-        _appDbContext.Categories.Remove(category);
-        var rowsAffected = await _appDbContext.SaveChangesAsync();
-        return rowsAffected > 0;
-    }
+        // 2. Kiểm tra danh mục có đang được sử dụng trong Transaction không
+        var hasTransactions = await _appDbContext.Transactions
+            .AnyAsync(t => t.CategoryId == idCategory);
 
+        if (hasTransactions)
+            return false;
+
+        // 3. Kiểm tra danh mục có đang được sử dụng trong Budget không
+        var hasBudgets = await _appDbContext.Budgets
+            .AnyAsync(b => b.CategoryId == idCategory);
+
+        if (hasBudgets)
+            return false;
+
+        // 4. Xóa danh mục
+        _appDbContext.Categories.Remove(category);
+
+        // 5. Lưu thay đổi vào database
+        await _appDbContext.SaveChangesAsync();
+
+        return true;
+    }
 }

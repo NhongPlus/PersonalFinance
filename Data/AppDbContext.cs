@@ -31,6 +31,36 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
     modelBuilder.Entity<Budget>()
         .HasIndex(b => new { b.UserId, b.CategoryId, b.Month, b.Year })
         .IsUnique();
+
+    modelBuilder.Entity<RecurringTransaction>()
+        .HasOne(r => r.User)
+        .WithMany()
+        .HasForeignKey(r => r.UserId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    modelBuilder.Entity<RecurringTransaction>()
+        .HasOne(r => r.Wallet)
+        .WithMany()
+        .HasForeignKey(r => r.WalletId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    modelBuilder.Entity<RecurringTransaction>()
+        .HasOne(r => r.Category)
+        .WithMany()
+        .HasForeignKey(r => r.CategoryId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    modelBuilder.Entity<SavingsGoal>()
+        .HasOne(g => g.User)
+        .WithMany()
+        .HasForeignKey(g => g.UserId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    modelBuilder.Entity<Notification>()
+        .HasOne(n => n.User)
+        .WithMany()
+        .HasForeignKey(n => n.UserId)
+        .OnDelete(DeleteBehavior.Cascade);
 }
     public DbSet<User> Users { get; set; }
     public DbSet<Wallet> Wallets { get; set; }
@@ -38,4 +68,7 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
     public DbSet<Transaction> Transactions { get; set; }
     public DbSet<Budget> Budgets { get; set; }
     public DbSet<Transfer> Transfers { get; set; }
+    public DbSet<RecurringTransaction> RecurringTransactions { get; set; }
+    public DbSet<SavingsGoal> SavingsGoals { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 }

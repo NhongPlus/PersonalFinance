@@ -140,13 +140,19 @@ Mọi dữ liệu đều được lọc theo `UserId` lấy từ token, người
 - CRUD ví, kiểm tra quyền sở hữu
 - CRUD giao dịch, lọc nhiều điều kiện, lọc theo tháng và theo danh mục
 - Cập nhật số dư ví khi thêm, sửa, xóa giao dịch (hoàn tác ảnh hưởng cũ khi sửa hoặc xóa)
+- Chuyển tiền giữa ví cùng người dùng trong một transaction
+- CRUD ngân sách và theo dõi phần trăm, số dư còn lại và trạng thái vượt hạn mức
+- Dashboard thu nhập, chi tiêu, theo danh mục và tổng số dư ví
+- Phân trang, sắp xếp và lọc giao dịch
+- Giao dịch định kỳ với xử lý các khoản đến hạn
+- Mục tiêu tiết kiệm và theo dõi tiến độ đóng góp
+- Xuất giao dịch theo tháng ra CSV
+- Thông báo vượt ngân sách và trạng thái đã đọc
 - Xử lý lỗi toàn cục: lỗi nghiệp vụ trả 400, lỗi xác thực trả 401, lỗi hệ thống trả 500
 
 **Đang phát triển**
-- Chuyển tiền giữa các ví trong một DB transaction
-- Danh mục: service đã sửa, còn thiếu endpoint
-- Ngân sách theo danh mục và cảnh báo khi vượt hạn mức
-- Báo cáo thu chi theo tháng và theo danh mục
+- Chu kỳ xử lý giao dịch định kỳ tự động theo lịch nền
+- Gửi notification qua push/email thay vì API thông báo nội bộ
 
 **Đã biết, chưa xử lý**
 - `PUT /api/Wallet/{id}` vẫn cho sửa số dư trực tiếp, có thể lệch với lịch sử giao dịch. Cần quyết định cách xử lý.
